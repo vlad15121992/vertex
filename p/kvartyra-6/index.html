@@ -102,11 +102,11 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
 </style>
 </head>
 <body>
-<script>(function(){var B='202611262214';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
+<script>(function(){var B='202611262301';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
 
 
 <header class="top"><div class="wrap">
-  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 26.11 о 22:14</span></div>
+  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 26.11 о 23:01</span></div>
   <nav id="nav">
     <a href="#tour">3D-тур</a><a href="#renders">Кадри</a><a href="#plans">Креслення</a>
   </nav>
@@ -263,7 +263,7 @@ route();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 0.88;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -277,14 +277,23 @@ route();
   orbit.target.set(5.1, 0.5, 3.3); orbit.enableDamping = true; orbit.maxPolarAngle = Math.PI * 0.49; orbit.enabled = false;
   orbit.minDistance = 4; orbit.maxDistance = 40; orbit.update();
 
-  scene.add(new THREE.HemisphereLight(0xf4f7ff, 0x9a958c, 0.52));
+  scene.add(new THREE.HemisphereLight(0xf4f7ff, 0x9a958c, 0.34));
+  { const envScene = new THREE.Scene(), bm = (c, k) => { const mt = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); mt.color.set(c).multiplyScalar(k); return mt; };
+    envScene.add(new THREE.Mesh(new THREE.BoxGeometry(10, 5, 10), bm(0xcfc8bd, 0.55)));
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), bm(0x8a6f52, 0.5)); fl.rotation.x = -Math.PI / 2; fl.position.y = -2.45; envScene.add(fl);
+    const wn = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.4), bm(0xeaf2ff, 9)); wn.position.set(-4.9, 0.3, 0); wn.rotation.y = Math.PI / 2; envScene.add(wn);
+    const lp = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), bm(0xffe2b8, 6)); lp.position.set(2, 2.4, 1); lp.rotation.x = Math.PI / 2; envScene.add(lp);
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envScene, 0.03).texture; pm.dispose(); }
   const sun = new THREE.DirectionalLight(0xfff3df, 2.4);
   sun.position.set(5.1 - 16, 11, 3.3 - 5); sun.target.position.set(5.1, 0, 3.3); scene.add(sun, sun.target);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera; sc.left = -9; sc.right = 9; sc.top = 9; sc.bottom = -9; sc.near = 1; sc.far = 60;
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   [[1.8, 1.5, 0.35], [2.0, 4.9, 0.4], [5.2, 1.3, 0.55], [6.5, 3.3, 0.55], [9.2, 1.5, 0.4]].forEach(([x, z, i]) => {
-    const p = new THREE.PointLight(0xfff0dc, i * 1.25, 8, 1.8); p.position.set(x, 2.5, z); scene.add(p);
+    const p = new THREE.PointLight(0xfff0dc, i * 0.9, 8, 1.8); p.position.set(x, 2.5, z); scene.add(p);
+  });
+  [[0.96, 1.2, 6.3, 0.5], [3.16, 1.2, 6.3, 0.5], [3.9, 1.4, 2.26, 0.6], [4.77, 1.5, 1.31, 0.7], [3.33, 1.05, 0.2, 0.35]].forEach(([x, y, z, i]) => {
+    const p = new THREE.PointLight(0xffc98a, i, 3.2, 2); p.position.set(x, y, z); scene.add(p);   // бра, торшер, підвіси над столом
   });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: 0x8c9684 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.88; scene.add(ground);
@@ -301,7 +310,7 @@ route();
   window.tourLook = (p, t) => { setMode('walk'); lookFrom(p, t); };
 
   const fail = () => { loading.textContent = 'Модель не завантажилась. Оновіть сторінку.'; };
-  fetch('korobka.glb?v=202611262214').then(async r => { if (!r.ok) throw new Error(r.status); const total = 2665016, rd = r.body.getReader(), parts = []; let got = 0;
+  fetch('korobka.glb?v=202611262301').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6046984, rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; loading.textContent = 'Завантажую модель… ' + (total ? Math.round(got / total * 100) + ' %' : (got / 1048576).toFixed(1) + ' МБ'); }
     const u = new Uint8Array(got); let o = 0; parts.forEach(p => { u.set(p, o); o += p.length; }); return u; }).then(u => {
   new THREE.GLTFLoader().parse(u.buffer, '', g => {
@@ -317,7 +326,7 @@ route();
       if (o.material && o.material.map) o.material.map.anisotropy = Math.min(8, maxAniso);
       if (o.name.indexOf('Стеля') === 0) ceiling.push(o);
       if (o.name.indexOf('Підлога') === 0 || o.name.indexOf('Поріг') === 0) { floors.push(o); o.userData.finish = o.material; }
-      if (o.material) o.material.side = THREE.FrontSide;
+      if (o.material) { const lf = o.material.transparent && !glass && o.material.map; if (lf) { o.material.transparent = false; o.material.alphaTest = 0.45; } o.material.side = (lf || o.material.alphaTest > 0) ? THREE.DoubleSide : THREE.FrontSide; }
     });
     scene.add(g.scene);
     applyVariant();

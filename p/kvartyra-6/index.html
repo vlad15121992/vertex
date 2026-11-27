@@ -102,11 +102,11 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
 </style>
 </head>
 <body>
-<script>(function(){var B='202611262359';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
+<script>(function(){var B='202611272034';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
 
 
 <header class="top"><div class="wrap">
-  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 26.11 о 23:59</span></div>
+  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 27.11 о 20:34</span></div>
   <nav id="nav">
     <a href="#tour">3D-тур</a><a href="#renders">Кадри</a><a href="#plans">Креслення</a>
   </nav>
@@ -159,6 +159,22 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
     <div><dt>Вікно В1</dt><dd>2206 × 1695 · підв. 765</dd></div>
     <div><dt>Вікно В2</dt><dd>1593 × 1699 · підв. 768</dd></div>
     <div><dt>Двері</dt><dd>висота 2100, уточнюється</dd></div>
+  </dl>
+  <h2 style="margin-top:28px">Вимоги брифу, за якими ведемо проєкт</h2>
+  <p class="hint">Кожне рішення в моделі й на візуалізаціях звіряємо з цим списком.</p>
+  <dl class="facts">
+    <div><dt>Стиль</dt><dd>Сучасний мінімалізм</dd></div>
+    <div><dt>Кольори</dt><dd>Сірі та світло-сірі тони в загальній площі · дитяча бежева</dd></div>
+    <div><dt>Пріоритети</dt><dd>Легко прибирати · тактильність і фактури · зносостійкість</dd></div>
+    <div><dt>Стіни</dt><dd>Фарбування · плитка у вологих зонах · дерево / панелі</dd></div>
+    <div><dt>Підлога</dt><dd>Ламінат · керамограніт у санвузлі</dd></div>
+    <div><dt>Зберігання</dt><dd>Усі шафи, полиці й тумби закритого типу</dd></div>
+    <div><dt>Електрика</dt><dd>Багато робочих розеток · підсвітка меблів · прохідні вимикачі</dd></div>
+    <div><dt>Світло: кухня-вітальня</dt><dd>Люстра над столом · люстра біля вхідної зони · підсвітка меблів</dd></div>
+    <div><dt>Світло: спальня</dt><dd>Люстра · підсвітка навколо робочої зони</dd></div>
+    <div><dt>Світло: дитяча</dt><dd>Люстра · підсвітка навколо робочої зони</dd></div>
+    <div><dt>Світло: санвузол</dt><dd>Люстра</dd></div>
+    <div><dt>Клімат</dt><dd>Тепла підлога по всій квартирі · витяжка в санвузлі й на кухні</dd></div>
   </dl>
 </section>
 
@@ -310,7 +326,7 @@ route();
   window.tourLook = (p, t) => { setMode('walk'); lookFrom(p, t); };
 
   const fail = () => { loading.textContent = 'Модель не завантажилась. Оновіть сторінку.'; };
-  fetch('korobka.glb?v=202611262359').then(async r => { if (!r.ok) throw new Error(r.status); const total = 9347212, rd = r.body.getReader(), parts = []; let got = 0;
+  fetch('korobka.glb?v=202611272034').then(async r => { if (!r.ok) throw new Error(r.status); const total = 9070372, rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; loading.textContent = 'Завантажую модель… ' + (total ? Math.round(got / total * 100) + ' %' : (got / 1048576).toFixed(1) + ' МБ'); }
     const u = new Uint8Array(got); let o = 0; parts.forEach(p => { u.set(p, o); o += p.length; }); return u; }).then(u => {
   new THREE.GLTFLoader().parse(u.buffer, '', g => {

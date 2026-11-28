@@ -85,8 +85,13 @@ figcaption b { display: block; font-size: 14px; }
 figcaption span { color: var(--muted); }
 video { width: 100%; max-height: 74vh; background: #000; border-radius: 8px; border: 1px solid var(--line); display: block; }
 .note { border: 1px solid var(--line); border-left: 3px solid var(--warn); background: var(--surface); border-radius: 6px; padding: 10px 14px; max-width: 80ch; }
-.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(8, 11, 14, 0.92); display: grid; place-items: center; padding: 16px; cursor: zoom-out; }
-.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; }
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(8, 11, 14, 0.94); overflow: auto; padding: 60px 16px 16px; text-align: center; }
+.lightbox img { max-width: 100%; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); object-fit: contain; background: #fff; cursor: zoom-in; }
+.lightbox.zoom { text-align: left; }
+.lightbox.zoom img { max-width: none; max-height: none; width: max(100%, 1900px); cursor: zoom-out; }
+.lb-close { position: fixed; top: 10px; right: 16px; z-index: 51; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; color: #111; font-size: 26px; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+.lb-close:focus-visible { outline: 3px solid #d2f03a; outline-offset: 2px; }
+.lb-hint { position: fixed; top: 20px; left: 16px; z-index: 51; color: #cfd4d9; font-size: 13px; }
 
 /* таблиця */
 .tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
@@ -102,11 +107,11 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
 </style>
 </head>
 <body>
-<script>(function(){var B='202611281327';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
+<script>(function(){var B='202611281333';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
 
 
 <header class="top"><div class="wrap">
-  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 28.11 о 13:27</span></div>
+  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 28.11 о 13:33</span></div>
   <nav id="nav">
     <a href="#tour">3D-тур</a><a href="#renders">Кадри</a><a href="#plans">Креслення</a>
   </nav>
@@ -196,7 +201,7 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
 
 </main>
 
-<div class="lightbox" id="lightbox" hidden><img id="lightboxImg" alt=""></div>
+<div class="lightbox" id="lightbox" hidden><button class="lb-close" type="button" id="lightboxClose" aria-label="Закрити">×</button><span class="lb-hint" id="lightboxHint">Клік по аркушу — збільшити</span><img id="lightboxImg" alt=""></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -245,9 +250,13 @@ function gallery(id, items) {
   });
 }
 const lb = document.getElementById('lightbox'), lbi = document.getElementById('lightboxImg');
-function openBox(src, alt) { lbi.src = src; lbi.alt = alt; lb.hidden = false; }
-lb.addEventListener('click', () => { lb.hidden = true; });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.hidden = true; });
+const lbHint = document.getElementById('lightboxHint');
+function setZoom(z) { lb.classList.toggle('zoom', z); lbHint.textContent = z ? 'Клік по аркушу — зменшити' : 'Клік по аркушу — збільшити'; }
+function openBox(src, alt) { lbi.src = src; lbi.alt = alt; setZoom(false); lb.hidden = false; lb.scrollTop = 0; lb.scrollLeft = 0; document.documentElement.style.overflow = 'hidden'; }
+function closeBox() { lb.hidden = true; document.documentElement.style.overflow = ''; }
+lb.addEventListener('click', e => { if (e.target === lbi) { setZoom(!lb.classList.contains('zoom')); lb.scrollTop = 0; lb.scrollLeft = 0; } else closeBox(); });
+document.getElementById('lightboxClose').addEventListener('click', e => { e.stopPropagation(); closeBox(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) closeBox(); });
 gallery('renders', RENDERS); gallery('plans', PLANS);
 
 const vb = document.getElementById('videoBox');
@@ -331,7 +340,7 @@ route();
   window.tourLook = (p, t) => { setMode('walk'); lookFrom(p, t); };
 
   const fail = () => { loading.textContent = 'Модель не завантажилась. Оновіть сторінку.'; };
-  fetch('korobka.glb?v=202611281327').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6500424, rd = r.body.getReader(), parts = []; let got = 0;
+  fetch('korobka.glb?v=202611281333').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6500424, rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; loading.textContent = 'Завантажую модель… ' + (total ? Math.round(got / total * 100) + ' %' : (got / 1048576).toFixed(1) + ' МБ'); }
     const u = new Uint8Array(got); let o = 0; parts.forEach(p => { u.set(p, o); o += p.length; }); return u; }).then(u => {
   new THREE.GLTFLoader().parse(u.buffer, '', g => {

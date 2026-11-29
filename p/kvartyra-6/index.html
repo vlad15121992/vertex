@@ -107,11 +107,11 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
 </style>
 </head>
 <body>
-<script>(function(){var B='202611291113';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
+<script>(function(){var B='202611291123';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
 
 
 <header class="top"><div class="wrap">
-  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 29.11 о 11:13</span></div>
+  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 29.11 о 11:23</span></div>
   <nav id="nav">
     <a href="#tour">3D-тур</a><a href="#renders">Кадри</a><a href="#plans">Креслення</a>
   </nav>
@@ -148,6 +148,7 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
     <span class="sep"></span>
     <button class="btn" type="button" id="kBed" aria-pressed="true">Дитяча: ліжко і шафа</button>
     <button class="btn" type="button" id="kLoft" aria-pressed="false">Дитяча: ліжко-горище</button>
+    <button class="btn" type="button" id="kOpen" aria-pressed="false" hidden>Розкласти ліжко</button>
     <span class="sep"></span>
     <button class="btn" type="button" data-go="entry">Вхід</button>
     <button class="btn" type="button" data-go="living">Кухня-вітальня</button>
@@ -343,7 +344,7 @@ route();
   window.tourLook = (p, t) => { setMode('walk'); lookFrom(p, t); };
 
   const fail = () => { loading.textContent = 'Модель не завантажилась. Оновіть сторінку.'; };
-  fetch('korobka.glb?v=202611291113').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6754252, rd = r.body.getReader(), parts = []; let got = 0;
+  fetch('korobka.glb?v=202611291123').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6777852, rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; loading.textContent = 'Завантажую модель… ' + (total ? Math.round(got / total * 100) + ' %' : (got / 1048576).toFixed(1) + ' МБ'); }
     const u = new Uint8Array(got); let o = 0; parts.forEach(p => { u.set(p, o); o += p.length; }); return u; }).then(u => {
   new THREE.GLTFLoader().parse(u.buffer, '', g => {
@@ -378,6 +379,7 @@ route();
       o.visible = v; });
     document.getElementById('kBed').setAttribute('aria-pressed', kids === 'bed');
     document.getElementById('kLoft').setAttribute('aria-pressed', kids === 'loft');
+    document.getElementById('kOpen').hidden = !(kids === 'loft' && furOn && variant === 'A');
     furB.forEach(o => { o.visible = furOn && variant === 'B'; });
     lintels.forEach(o => { o.visible = !(furOn && variant === 'B'); });
     document.getElementById('vA').setAttribute('aria-pressed', variant === 'A');
@@ -389,6 +391,13 @@ route();
   document.getElementById('vB').addEventListener('click', () => { variant = 'B'; applyVariant(); });
   document.getElementById('kBed').addEventListener('click', () => { kids = 'bed'; applyVariant(); });
   document.getElementById('kLoft').addEventListener('click', () => { kids = 'loft'; applyVariant(); if (mode === 'walk') lookFrom(SPOTS.kids[0], [1900, 300]); });
+  // ліжко-горище: стіл і сходи висуваються вперед на 600 мм — клік по ліжку або кнопка
+  let loftOpen = false, loftT = 0;
+  const loftParts = () => furA.filter(o => /^МА_Дитяча_горище_(стіл|сходи)/.test(o.name));
+  function animLoft() { const tgt = loftOpen ? 1 : 0; loftT += (tgt - loftT) * 0.16; if (Math.abs(tgt - loftT) < 0.004) loftT = tgt;
+    loftParts().forEach(o => { o.position.z = 0.6 * loftT; }); if (loftT !== tgt) requestAnimationFrame(animLoft); else refresh(); }
+  function toggleLoft() { loftOpen = !loftOpen; const b = document.getElementById('kOpen'); b.setAttribute('aria-pressed', loftOpen); b.textContent = loftOpen ? 'Скласти ліжко' : 'Розкласти ліжко'; goal = null; animLoft(); }
+  document.getElementById('kOpen').addEventListener('click', toggleLoft);
   toggle('tFur', on => { furOn = on; applyVariant(); });
   toggle('tFloor', on => { floors.forEach(o => { o.material = on ? o.userData.finish : bare; }); });
 
@@ -487,6 +496,7 @@ route();
     const m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     const rc = new THREE.Raycaster(); rc.setFromCamera(m, cam);
     const hit = rc.intersectObjects(colliders, false)[0];
+    if (hit && hit.object.name.indexOf('МА_Дитяча_горище') === 0) { toggleLoft(); return; }
     if (hit && floors.indexOf(hit.object) >= 0) goal = { x: hit.point.x, z: hit.point.z };
   });
   cv.addEventListener('pointercancel', () => { drag = null; });

@@ -107,11 +107,11 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
 </style>
 </head>
 <body>
-<script>(function(){var B='202611291102';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
+<script>(function(){var B='202611291113';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
 
 
 <header class="top"><div class="wrap">
-  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 29.11 о 11:02</span></div>
+  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 29.11 о 11:13</span></div>
   <nav id="nav">
     <a href="#tour">3D-тур</a><a href="#renders">Кадри</a><a href="#plans">Креслення</a>
   </nav>
@@ -145,6 +145,9 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
     <button class="btn" type="button" id="vB" hidden>Б</button>
     <button class="btn" type="button" id="tFur" aria-pressed="true">Меблі</button>
     <button class="btn" type="button" id="tFloor" aria-pressed="true">Покриття підлоги</button>
+    <span class="sep"></span>
+    <button class="btn" type="button" id="kBed" aria-pressed="true">Дитяча: ліжко і шафа</button>
+    <button class="btn" type="button" id="kLoft" aria-pressed="false">Дитяча: ліжко-горище</button>
     <span class="sep"></span>
     <button class="btn" type="button" data-go="entry">Вхід</button>
     <button class="btn" type="button" data-go="living">Кухня-вітальня</button>
@@ -329,7 +332,7 @@ route();
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.88; scene.add(ground);
 
   let colliders = [], floors = [], ceiling = [], solid = [], furA = [], furB = [], lintels = [];
-  let variant = 'A', furOn = true;
+  let variant = 'A', furOn = true, kids = 'bed';
   const bare = new THREE.MeshStandardMaterial({ color: 0x8f8d88, roughness: 0.8 });
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   let mode = 'walk', yaw = 0, pitch = -0.05, goal = null, autoT = null, lastT = 0;
@@ -340,7 +343,7 @@ route();
   window.tourLook = (p, t) => { setMode('walk'); lookFrom(p, t); };
 
   const fail = () => { loading.textContent = 'Модель не завантажилась. Оновіть сторінку.'; };
-  fetch('korobka.glb?v=202611291102').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6520040, rd = r.body.getReader(), parts = []; let got = 0;
+  fetch('korobka.glb?v=202611291113').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6754252, rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; loading.textContent = 'Завантажую модель… ' + (total ? Math.round(got / total * 100) + ' %' : (got / 1048576).toFixed(1) + ' МБ'); }
     const u = new Uint8Array(got); let o = 0; parts.forEach(p => { u.set(p, o); o += p.length; }); return u; }).then(u => {
   new THREE.GLTFLoader().parse(u.buffer, '', g => {
@@ -369,7 +372,12 @@ route();
   function toggle(id, fn) { const b = document.getElementById(id); b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); fn(on); refresh(); }); }
   const NOTES = { A: '', B: '' };
   function applyVariant() {
-    furA.forEach(o => { o.visible = furOn && variant === 'A'; });
+    furA.forEach(o => { let v = furOn && variant === 'A'; const n = o.name;   // дитяча: два варіанти на вибір
+      if (n.indexOf('МА_Дитяча_горище') === 0) v = v && kids === 'loft';
+      else if (n.indexOf('МА_Дитяча_ліжко') === 0 || n.indexOf('МА_Дитяча_шафа') === 0) v = v && kids === 'bed';
+      o.visible = v; });
+    document.getElementById('kBed').setAttribute('aria-pressed', kids === 'bed');
+    document.getElementById('kLoft').setAttribute('aria-pressed', kids === 'loft');
     furB.forEach(o => { o.visible = furOn && variant === 'B'; });
     lintels.forEach(o => { o.visible = !(furOn && variant === 'B'); });
     document.getElementById('vA').setAttribute('aria-pressed', variant === 'A');
@@ -379,6 +387,8 @@ route();
   }
   document.getElementById('vA').addEventListener('click', () => { variant = 'A'; applyVariant(); });
   document.getElementById('vB').addEventListener('click', () => { variant = 'B'; applyVariant(); });
+  document.getElementById('kBed').addEventListener('click', () => { kids = 'bed'; applyVariant(); });
+  document.getElementById('kLoft').addEventListener('click', () => { kids = 'loft'; applyVariant(); if (mode === 'walk') lookFrom(SPOTS.kids[0], [1900, 300]); });
   toggle('tFur', on => { furOn = on; applyVariant(); });
   toggle('tFloor', on => { floors.forEach(o => { o.material = on ? o.userData.finish : bare; }); });
 

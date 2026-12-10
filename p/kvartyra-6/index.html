@@ -61,6 +61,7 @@ p { margin: 0; max-width: 72ch; }
 .pad button { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--fg); border-radius: 6px; font-size: 18px; cursor: pointer; touch-action: none; user-select: none; }
 .pad button:active { background: var(--accent); color: var(--accent-fg); }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+.loading[hidden] { display: none; }
 .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .bar .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
 .btn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 6px; padding: 7px 12px; font: 500 14px var(--f-body); cursor: pointer; }
@@ -107,11 +108,11 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
 </style>
 </head>
 <body>
-<script>(function(){var B='202612101759';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
+<script>(function(){var B='202612101804';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
 
 
 <header class="top"><div class="wrap">
-  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 10.12 о 17:59</span></div>
+  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 10.12 о 18:04</span></div>
   <nav id="nav">
     <a href="#tour">3D-тур</a><a href="#renders">Візуалізації</a><a href="#plans">Креслення</a>
   </nav>
@@ -146,8 +147,8 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
     <button class="btn" type="button" id="tFur" aria-pressed="true">Меблі</button>
     <button class="btn" type="button" id="tFloor" aria-pressed="true">Покриття підлоги</button>
     <span class="sep"></span>
-    <button class="btn" type="button" id="kBed" aria-pressed="true">Дитяча: ліжко і шафа</button>
-    <button class="btn" type="button" id="kLoft" aria-pressed="false">Дитяча: ліжко-горище</button>
+    <button class="btn" type="button" id="kBed" aria-pressed="true" hidden>Дитяча: ліжко і шафа</button>
+    <button class="btn" type="button" id="kLoft" aria-pressed="false" hidden>Дитяча: ліжко-горище</button>
     <button class="btn" type="button" id="kOpen" aria-pressed="false" hidden>Розкласти ліжко</button>
     <span class="sep"></span>
     <button class="btn" type="button" data-go="entry">Вхід</button>
@@ -157,7 +158,7 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
     <button class="btn" type="button" data-go="bath">Санвузол</button>
   </div>
   <div id="varNote" hidden></div>
-  <p class="hint">Прохід: тягніть мишею або пальцем, щоб озирнутися; клацніть по підлозі, щоб підійти; клавіші W A S D або стрілки на екрані. Згори: тягніть, щоб обертати, коліщатко — масштаб.</p>
+  <p class="hint">Прохід: тягніть мишею або пальцем, щоб озирнутися; клацніть по підлозі, щоб підійти; клацніть по дверях, щоб відчинити або зачинити; клавіші W A S D або стрілки на екрані. Згори: тягніть, щоб обертати, коліщатко — масштаб.</p>
   <dl class="facts">
     <div><dt>Висота стелі чистова</dt><dd>2,61–2,64 м</dd></div>
     <div><dt>Висота до оздоблення</dt><dd>2,79 м</dd></div>
@@ -213,10 +214,10 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
 <script>
 const HAS_VIDEO = false;
 const RENDERS = [
-  ['img/viz-kuhnia-1.jpg','Кухня-вітальня','вид від входу: обідній кут, холодильник, гарнітур'],
-  ['img/viz-kuhnia-2.jpg','Кухня','гарнітур: мийка, варильна поверхня, витяжка'],
-  ['img/viz-kuhnia-3.jpg','Обідній кут','диван, стіл, три підвіси'],
-  ['img/viz-peredpokii.jpg','Передпокій','шафа з дзеркалом, лава, телевізор над консоллю'],
+  ['img/viz-kuhnia-1.jpg', 'Кухня-вітальня', 'вид від входу: обідній кут, холодильник, гарнітур'],
+  ['img/viz-kuhnia-2.jpg', 'Кухня', 'гарнітур: мийка, варильна поверхня, витяжка'],
+  ['img/viz-kuhnia-3.jpg', 'Обідній кут', 'диван, стіл, три підвіси'],
+  ['img/viz-peredpokii.jpg', 'Передпокій', 'шафа з дзеркалом, лава, телевізор над консоллю'],
 ];
 const PLANS = [
   ['img/plan_rooms.png', 'План з перегородками', 'узгоджений 12.11.2026'],
@@ -338,6 +339,13 @@ route();
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.88; scene.add(ground);
 
   let colliders = [], floors = [], ceiling = [], solid = [], furA = [], furB = [], lintels = [];
+  // двері: завіса (мм плану), напрям зачиненого полотна c і відчиненого o
+  const DOORS = { 'Д1': { h: [8179, 4213], c: [0, -1], o: [1, 0] }, 'Д2': { h: [7894, 2732], c: [0, -1], o: [-1, 0] },
+    'Д3': { h: [3580, 3000], c: [0, -1], o: [-1, 0] }, 'Д4': { h: [3880.4, 3632.5], c: [0.5415, 0.8407], o: [-0.8407, 0.5415] } };
+  const doorParts = {};
+  const doorOf = o => { const m = /^ДВ_(Д\d)/.exec(o.name); return m ? m[1] : null; };
+  function setDoor(id, open) { const d = DOORS[id]; if (d && d.pivot) { d.target = open ? d.ang : 0; goal = null; } }
+  window.tourDoor = (id, open) => setDoor(id, open === undefined ? !(DOORS[id].target) : open);
   let variant = 'A', furOn = true, kids = 'bed';
   const bare = new THREE.MeshStandardMaterial({ color: 0x8f8d88, roughness: 0.8 });
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -349,7 +357,7 @@ route();
   window.tourLook = (p, t) => { setMode('walk'); lookFrom(p, t); };
 
   const fail = () => { loading.textContent = 'Модель не завантажилась. Оновіть сторінку.'; };
-  fetch('korobka.glb?v=202612101759').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6816028, rd = r.body.getReader(), parts = []; let got = 0;
+  fetch('korobka.glb?v=202612101804').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6753108, rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; loading.textContent = 'Завантажую модель… ' + (total ? Math.round(got / total * 100) + ' %' : (got / 1048576).toFixed(1) + ' МБ'); }
     const u = new Uint8Array(got); let o = 0; parts.forEach(p => { u.set(p, o); o += p.length; }); return u; }).then(u => {
   new THREE.GLTFLoader().parse(u.buffer, '', g => {
@@ -357,6 +365,7 @@ route();
       if (!o.isMesh) return;
       const mn = (o.material && o.material.name) || '';
       const glass = mn.indexOf('Скло') === 0;
+      if (mn.indexOf('Двері міжкімнатні') === 0 && !o.material.userData.dk) { o.material.color.multiplyScalar(0.5); o.material.userData.dk = true; }
       if (glass) { o.material.transparent = true; o.material.opacity = 0.14; o.material.depthWrite = false; o.material.roughness = 0.05; }
       else { o.castShadow = true; o.receiveShadow = true; solid.push(o); }
       if (o.name.indexOf('МА_') === 0) furA.push(o);
@@ -364,10 +373,17 @@ route();
       if ((o.name.indexOf('Д3') === 0 || o.name.indexOf('Д4') === 0) && o.name.indexOf('перемичка') > 0) lintels.push(o);
       if (o.material && o.material.map) o.material.map.anisotropy = Math.min(8, maxAniso);
       if (o.name.indexOf('Стеля') === 0) ceiling.push(o);
+      const dId = doorOf(o); if (dId) (doorParts[dId] = doorParts[dId] || []).push(o);
       if (o.name.indexOf('Підлога') === 0 || o.name.indexOf('Поріг') === 0) { floors.push(o); o.userData.finish = o.material; }
       if (o.material) { const lf = o.material.transparent && !glass && o.material.map; if (lf) { o.material.transparent = false; o.material.alphaTest = 0.45; } o.material.side = (lf || o.material.alphaTest > 0) ? THREE.DoubleSide : THREE.FrontSide; }
     });
     scene.add(g.scene);
+    scene.updateMatrixWorld(true);
+    Object.keys(DOORS).forEach(id => { const d = DOORS[id], parts = doorParts[id]; if (!parts) return;
+      const pv = new THREE.Group(); pv.position.set(d.h[0] / 1000, 0, d.h[1] / 1000); scene.add(pv); pv.updateMatrixWorld(true);
+      parts.forEach(m => pv.attach(m));
+      const ph = v => Math.atan2(-v[1], v[0]); let a = ph(d.o) - ph(d.c); while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI;
+      d.pivot = pv; d.ang = a * 0.97; d.target = 0; });
     applyVariant();
     loading.hidden = true;
     ['hud', 'mini', 'pad'].forEach(id => { document.getElementById(id).hidden = false; });
@@ -470,6 +486,7 @@ route();
 
   function setMode(m) {
     mode = m; goal = null; autoT = m === 'auto' ? performance.now() : null;
+    if (m === 'auto') ['Д2', 'Д3', 'Д4'].forEach(id => setDoor(id, true));
     orbit.enabled = m === 'top';
     ceiling.forEach(o => { o.visible = m !== 'top'; });
     document.getElementById('mWalk').setAttribute('aria-pressed', m === 'walk');
@@ -502,6 +519,7 @@ route();
     const rc = new THREE.Raycaster(); rc.setFromCamera(m, cam);
     const hit = rc.intersectObjects(colliders, false)[0];
     if (hit && hit.object.name.indexOf('МА_Дитяча_горище') === 0) { toggleLoft(); return; }
+    const dHit = hit && doorOf(hit.object); if (dHit) { window.tourDoor(dHit); return; }
     if (hit && floors.indexOf(hit.object) >= 0) goal = { x: hit.point.x, z: hit.point.z };
   });
   cv.addEventListener('pointercancel', () => { drag = null; });
@@ -528,6 +546,8 @@ route();
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
     if (!tourActive) return;
+    Object.keys(DOORS).forEach(id => { const d = DOORS[id]; if (!d.pivot) return; const df = d.target - d.pivot.rotation.y;
+      if (Math.abs(df) > 1e-4) { d.pivot.rotation.y += Math.sign(df) * Math.min(Math.abs(df), 2.6 * dt); d.pivot.updateMatrixWorld(true); } });
     if (mode === 'top') { orbit.update(); renderer.render(scene, camTop); hudRoom.textContent = 'Вид згори'; hudInfo.textContent = 'стелю приховано'; if (miniDot) miniDot.setAttribute('opacity', 0); return; }
     if (mode === 'auto') {
       let f = ((t - autoT) / 1000) * 24; if (f >= rPos.length - 1) { autoT = t; f = 0; }

@@ -108,11 +108,11 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
 </style>
 </head>
 <body>
-<script>(function(){var B='202612171641';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
+<script>(function(){var B='202612172051';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
 
 
 <header class="top"><div class="wrap">
-  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 17.12 о 16:41</span></div>
+  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 17.12 о 20:51</span></div>
   <nav id="nav">
     <a href="#tour">3D-тур</a><a href="#renders">Візуалізації</a><a href="#plans">Креслення</a>
   </nav>
@@ -192,7 +192,7 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
 
 <section class="view" id="v-renders" hidden>
   <h1>Візуалізації</h1>
-  <p class="lead">Кухня-вітальня, передпокій і спальня. Клацніть по зображенню, щоб відкрити на весь екран.</p>
+  <p class="lead">Кухня-вітальня, передпокій, спальня, дитяча і ванна. Клацніть по зображенню, щоб відкрити на весь екран.</p>
   <div class="grid" id="renders"></div>
 </section>
 
@@ -221,6 +221,10 @@ const RENDERS = [
   ['img/viz-spalnia-1.jpg', 'Спальня', 'вікно, робочий стіл, шафа з телевізором'],
   ['img/viz-spalnia-2.jpg', 'Спальня', 'ліжко, кутова шафа, двері'],
   ['img/viz-spalnia-3.jpg', 'Спальня', 'шафа з телевізором, підсвітка'],
+  ['img/viz-dytiacha-1.jpg', 'Дитяча', 'вікно, робочий стіл, ліжко'],
+  ['img/viz-dytiacha-2.jpg', 'Дитяча', 'ліжко, шафа, двері'],
+  ['img/viz-vanna-1.jpg', 'Ванна', 'душова, пральна й сушильна, умивальник'],
+  ['img/viz-vanna-2.jpg', 'Ванна', 'умивальник із дзеркалом, рушникосушарка'],
 ];
 const PLANS = [
   ['img/plan_rooms.png', 'План з перегородками', 'узгоджений 12.11.2026'],
@@ -360,7 +364,7 @@ route();
   window.tourLook = (p, t) => { setMode('walk'); lookFrom(p, t); };
 
   const fail = () => { loading.textContent = 'Модель не завантажилась. Оновіть сторінку.'; };
-  fetch('korobka.glb?v=202612171641').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6716272, rd = r.body.getReader(), parts = []; let got = 0;
+  fetch('korobka.glb?v=202612172051').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6447064, rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; loading.textContent = 'Завантажую модель… ' + (total ? Math.round(got / total * 100) + ' %' : (got / 1048576).toFixed(1) + ' МБ'); }
     const u = new Uint8Array(got); let o = 0; parts.forEach(p => { u.set(p, o); o += p.length; }); return u; }).then(u => {
   new THREE.GLTFLoader().parse(u.buffer, '', g => {

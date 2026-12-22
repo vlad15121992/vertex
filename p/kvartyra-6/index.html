@@ -108,11 +108,11 @@ ol.flow { margin: 0; padding-left: 20px; max-width: 80ch; display: flex; flex-di
 </style>
 </head>
 <body>
-<script>(function(){var B='202612221032';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
+<script>(function(){var B='202612221106';fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(v){v=v.trim();if(/^\d{12}$/.test(v)&&v!==B&&location.search.indexOf('v='+v)<0){location.replace(location.pathname+'?v='+v+location.hash)}}).catch(function(){})})();</script>
 
 
 <header class="top"><div class="wrap">
-  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 22.12 о 10:32</span></div>
+  <div class="brand"><b>VERTEX</b><span>Квартира № 6 · поверх 1 · 51,9 м² · оновлено 22.12 о 11:06</span></div>
   <nav id="nav">
     <a href="#tour">3D-тур</a><a href="#renders">Візуалізації</a><a href="#plans">Креслення</a>
   </nav>
@@ -234,7 +234,14 @@ const PLANS = [
   ['img/rozgortky-dytiacha.png', 'Розгортки: дитяча', 'чотири стіни: ліжко, шафа, стіл на підвіконні'],
   ['img/rozgortky-sanvuzol.png', 'Розгортки: санвузол', 'чотири стіни: душ, умивальник, техніка'],
   ['img/ozdoblennia.png', 'Відомість оздоблення', 'підлога, стіни, стеля по кімнатах, площі'],
+  ['img/plan-pidlogy.png', 'План підлоги', 'ламінат, шви в дверях, розкладка плитки санвузла'],
+  ['img/plan-steli.png', 'План стелі', 'висоти, закладні під світильники, канал витяжки'],
   ['img/mebli-santehnika.png', 'Специфікація: меблі, сантехніка, техніка', 'усі предмети з розмірами й кількістю'],
+  ['img/plan-mebliv.png', 'План розстановки меблів', '22 позиції: габарити, прив’язки до стін, проходи'],
+  ['img/mebli-kuhnia.png', 'Завдання на меблі: кухня', 'види спереду, план, модулі з розмірами'],
+  ['img/mebli-peredpokii.png', 'Завдання на меблі: передпокій і тумба під ТВ', 'шафа, лава, антресоль зі щитом, розрізи'],
+  ['img/mebli-spalnia.png', 'Завдання на меблі: спальня', 'портал ТВ, кутова шафа, стіл, тумби'],
+  ['img/mebli-dytiacha-sanvuzol.png', 'Завдання на меблі: дитяча і санвузол', 'пенали, стіл-підвіконня, шафа, тумба умивальника'],
   ['img/elektryka.png', 'План електрики: розетки', '30 точок із прив’язками й висотами, групи щита'],
   ['img/shchyt.png', 'Однолінійна схема щита', 'ввід 3 фази, автомати, фази, кабелі, довжини'],
   ['img/trasy-rozetky.png', 'Траси кабелю: розетки', 'як іде кабель над стелею, склад ліній на ділянках'],
@@ -376,7 +383,7 @@ route();
   window.tourLook = (p, t) => { setMode('walk'); lookFrom(p, t); };
 
   const fail = () => { loading.textContent = 'Модель не завантажилась. Оновіть сторінку.'; };
-  fetch('korobka.glb?v=202612221032').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6367420, rd = r.body.getReader(), parts = []; let got = 0;
+  fetch('korobka.glb?v=202612221106').then(async r => { if (!r.ok) throw new Error(r.status); const total = 6367420, rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; loading.textContent = 'Завантажую модель… ' + (total ? Math.round(got / total * 100) + ' %' : (got / 1048576).toFixed(1) + ' МБ'); }
     const u = new Uint8Array(got); let o = 0; parts.forEach(p => { u.set(p, o); o += p.length; }); return u; }).then(u => {
   new THREE.GLTFLoader().parse(u.buffer, '', g => {
